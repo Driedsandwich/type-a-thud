@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Type a Thud</title>
+</head>
+<body>
+  <main>
+    <h1>Type a Thud</h1>
+
+    <fieldset id="presets">
+      <legend>Presets</legend>
+      <button type="button" data-preset="0">zwoosh-THUD</button>
+      <button type="button" data-preset="1">pew!</button>
+      <button type="button" data-preset="2">clink</button>
+    </fieldset>
+
+    <form id="settings" novalidate>
+      <p>
+        <label for="sound-text">Sound text</label>
+        <input id="sound-text" type="text" value="zwoosh-THUD" required maxlength="48"
+          pattern="(?=[A-Za-z !\-]*[A-Za-z])[A-Za-z !\-]+" aria-describedby="text-help">
+      </p>
+      <p id="text-help">Use A–Z. Repeat letters to stretch them, use capitals for accents, use a hyphen for a pause, and use ! for a sharp attack.</p>
+      <p>
+        <label for="hardness">Hardness (wood to metal)</label>
+        <input id="hardness" type="range" min="0" max="1" step="0.01" value="0.5">
+      </p>
+      <p>
+        <label for="weight">Weight (light to heavy)</label>
+        <input id="weight" type="range" min="0" max="1" step="0.01" value="0.5">
+      </p>
+      <p>
+        <label for="tail">Tail (dry to long room)</label>
+        <input id="tail" type="range" min="0" max="1" step="0.01" value="0.3">
+      </p>
+      <p>
+        <label for="duration">Duration in milliseconds (optional)</label>
+        <input id="duration" type="number" min="120" max="2500" step="1" aria-describedby="duration-help">
+        <span id="duration-help">Leave blank for a length based on the text and tail.</span>
+      </p>
+
+      <fieldset>
+        <legend>Pitch and loudness stroke (optional)</legend>
+        <p id="stroke-help">Draw a stroke or add points below. Left to right is time. The top is higher and louder.</p>
+        <canvas id="stroke" width="300" height="112" aria-hidden="true">Use the point controls to enter a stroke.</canvas>
+        <div>
+          <label for="point-time">Time (0 left, 1 right)</label>
+          <input id="point-time" type="number" min="0" max="1" step="0.01" value="0">
+          <label for="point-height">Height (0 top, 1 bottom)</label>
+          <input id="point-height" type="number" min="0" max="1" step="0.01" value="0.5">
+          <button id="add-point" type="button">Add point</button>
+          <button id="clear-stroke" type="button">Clear stroke</button>
+        </div>
+        <p id="stroke-summary" aria-live="polite"></p>
+      </fieldset>
+
+      <p><button type="submit">Play</button></p>
+    </form>
+
+    <section aria-labelledby="waveform-title">
+      <h2 id="waveform-title">Waveform</h2>
+      <canvas id="waveform" width="300" height="100" aria-hidden="true">Waveform preview.</canvas>
+      <p id="waveform-summary"></p>
+    </section>
+
+    <fieldset id="variations">
+      <legend>5 variations</legend>
+      <button type="button" data-variation="0">Play 1</button>
+      <button type="button" data-variation="1">Play 2</button>
+      <button type="button" data-variation="2">Play 3</button>
+      <button type="button" data-variation="3">Play 4</button>
+      <button type="button" data-variation="4">Play 5</button>
+    </fieldset>
+
+    <p><button id="download" type="button">Download WAV</button></p>
+    <p id="status" role="status"></p>
+
+    <noscript>Type a Thud needs JavaScript to generate sound.</noscript>
+    <p id="local-help" hidden>Open this folder on a static host to load the browser's JavaScript modules.</p>
+  </main>
+  <script>
+    if (location.protocol === "file:") document.getElementById("local-help").hidden = false;
+  </script>
+  <script type="module" src="./demo.js"></script>
+</body>
+</html>

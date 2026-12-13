@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make short sound effects from typed sound words and an optional drawing. Play and export your work as a WAV.">
+  <title>Type a Thud</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+        <h1>Type a Thud</h1>
+      </div>
+      <button class="button download" type="button" id="download" disabled>
+        <span class="download-icon" aria-hidden="true">↓</span> Download WAV
+      </button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h2 id="tagline">Make sound from words.</h2>
+        <p class="first-step">Type a sound word, draw a line to shape it, then press Play to hear the sound made from scratch in your browser.</p>
+      </div>
+      <p class="privacy">Runs entirely in your browser. Nothing is uploaded or sent.</p>
+    </div>
+
+    <form class="studio" id="settings" aria-labelledby="tagline" novalidate>
+      <div class="settings-top">
+        <div class="word-area">
+          <label class="word-label" for="sound-text">Sound word</label>
+          <input class="word-input" id="sound-text" type="text" value="zwoosh-THUD" maxlength="48" required spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="word-help">
+          <div class="presets" id="presets" role="group" aria-label="Sound examples">
+            <button class="button" type="button" aria-pressed="true">zwoosh-THUD</button>
+            <button class="button" type="button" aria-pressed="false">pew!</button>
+            <button class="button" type="button" aria-pressed="false">clink</button>
+          </div>
+        </div>
+        <div class="dials" role="group" aria-label="Sound controls">
+          <div class="dial">
+            <label for="hardness">Hardness</label>
+            <div class="dial-face" style="--sweep: 116.1deg" aria-hidden="true"><span></span></div>
+            <input id="hardness" type="range" min="0" max="1" step="0.01" value="0.43" aria-describedby="hardness-range">
+            <div class="dial-ends" id="hardness-range"><span>Wood</span><span>Metal</span></div>
+          </div>
+          <div class="dial">
+            <label for="weight">Weight</label>
+            <div class="dial-face" style="--sweep: 202.5deg" aria-hidden="true"><span></span></div>
+            <input id="weight" type="range" min="0" max="1" step="0.01" value="0.75" aria-describedby="weight-range">
+            <div class="dial-ends" id="weight-range"><span>Light</span><span>Heavy</span></div>
+          </div>
+          <div class="dial">
+            <label for="tail">Tail</label>
+            <div class="dial-face" style="--sweep: 105.3deg" aria-hidden="true"><span></span></div>
+            <input id="tail" type="range" min="0" max="1" step="0.01" value="0.39" aria-describedby="tail-range">
+            <div class="dial-ends" id="tail-range"><span>Short</span><span>Long</span></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="wave-panel" aria-labelledby="wave-title" aria-describedby="wave-meta">
+        <div class="wave-head">
+          <h3 id="wave-title">Draw across the grid to shape the sound</h3>
+          <p class="wave-meta" id="wave-meta">Ready to render</p>
+        </div>
+        <div class="wave-frame">
+          <canvas id="waveform" aria-hidden="true"></canvas>
+          <div class="plot-legend" aria-hidden="true">
+            <span>Drawn stroke</span>
+            <span id="audio-key" hidden>Rendered audio</span>
+          </div>
+        </div>
+        <details class="wave-controls" id="stroke-controls">
+          <summary>
+            <span class="edit-label">Edit points</span>
+          </summary>
+          <div class="draw-panel">
+            <div>
+              <p>Time runs left to right. A point nearer the top raises pitch and loudness.</p>
+              <div class="stroke-fields">
+                <label class="point-label">Time (0–1)
+                  <input class="point-input" id="point-time" type="number" min="0" max="1" step="0.01" value="0" required>
+                </label>
+                <label class="point-label">Height (0 at top)
+                  <input class="point-input" id="point-height" type="number" min="0" max="1" step="0.01" value="0.50" required>
+                </label>
+                <button class="button" type="button" id="add-point">Set point</button>
+                <button class="button" type="button" id="clear-stroke">Clear stroke</button>
+              </div>
+              <p id="stroke-count">7 stroke points</p>
+            </div>
+            <div class="duration-controls">
+              <label class="point-label">Duration (ms)
+                <input class="point-input" id="duration" type="number" min="120" max="2500" step="1" placeholder="Auto" aria-describedby="duration-help">
+              </label>
+              <p id="duration-help">120–2500 ms. Leave blank for automatic length.</p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <div class="transport">
+        <button class="button play" id="play" type="submit" disabled>
+          <span class="play-icon" aria-hidden="true"></span> <span id="play-label">Play</span>
+        </button>
+        <section class="variations" id="variations" aria-labelledby="variation-title" aria-describedby="variation-help">
+          <div class="variation-head">
+            <h3 id="variation-title">5 variations</h3>
+            <p id="variation-help">Press Play to generate previews. Choose one to hear it and select it for WAV download.</p>
+          </div>
+          <div class="take-list">
+            <button class="button take" type="button" aria-label="Play variation 1" aria-pressed="false" disabled><span aria-hidden="true">01</span><canvas aria-hidden="true"></canvas></button>
+            <button class="button take" type="button" aria-label="Play variation 2" aria-pressed="false" disabled><span aria-hidden="true">02</span><canvas aria-hidden="true"></canvas></button>
+            <button class="button take" type="button" aria-label="Play variation 3" aria-pressed="false" disabled><span aria-hidden="true">03</span><canvas aria-hidden="true"></canvas></button>
+            <button class="button take" type="button" aria-label="Play variation 4" aria-pressed="false" disabled><span aria-hidden="true">04</span><canvas aria-hidden="true"></canvas></button>
+            <button class="button take" type="button" aria-label="Play variation 5" aria-pressed="false" disabled><span aria-hidden="true">05</span><canvas aria-hidden="true"></canvas></button>
+          </div>
+        </section>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      <noscript><p class="noscript">Enable JavaScript to generate and play sounds.</p></noscript>
+    </form>
+    <div class="info">
+      <section aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <p id="word-help">Type a sound word using A–Z. Repeat letters to stretch a sound, use capitals for emphasis, add a space or hyphen for a pause, or add ! for a sharper attack. Draw a line to change pitch and loudness over time, or enter points with the keyboard. Type a Thud builds each effect from scratch in your browser, then lets you listen to five variations and save the one you choose as a WAV.</p>
+      </section>
+      <section aria-labelledby="testing-title">
+        <h2 id="testing-title">How testing shaped it</h2>
+        <div>
+          <table aria-label="Signal measurement">
+            <thead><tr><th scope="col">Signal measurement</th><th scope="col">v1</th><th scope="col">v2</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Clipping count (rate)</th><td>587 (0.587)</td><td>0 (0)</td></tr>
+              <tr><th scope="row">Near-silence count (rate)</th><td>65 (0.065)</td><td>0 (0)</td></tr>
+              <tr><th scope="row">High-frequency flag count (rate)</th><td>470 (0.47)</td><td>18 (0.018)</td></tr>
+              <tr><th scope="row">Minimum peak (dBFS)</th><td>-33.485505</td><td>-11.86998</td></tr>
+              <tr><th scope="row">Maximum peak (dBFS)</th><td>14.713365</td><td>-0.44553</td></tr>
+              <tr><th scope="row">Peak level spread (dB)</th><td>48.19887</td><td>11.42445</td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li>A soft limiter and lower maximum gain on accents helped keep peaks below full scale.</li>
+            <li>Bounded whole-sound gain raised quiet effects toward a target level.</li>
+            <li>Extra filtering and less unfiltered noise reduced the number of high-frequency flags.</li>
+            <li>The quietest peak rose after v2 lifted low-level sounds.</li>
+            <li>The loudest peak fell below full scale with the v2 dynamics changes.</li>
+            <li>The combined changes narrowed the span between the quietest and loudest peaks.</li>
+          </ul>
+          <p>The builder ran these automated signal tests on generated inputs. No user studies were conducted for the benchmark, and the changes were measured together. <a href="TESTING.md">Testing notes</a></p>
+        </div>
+      </section>
+      <section aria-labelledby="agents-title">
+        <h2 id="agents-title">For AI agents</h2>
+        <ul>
+          <li>Find invocation instructions and an example in <a href="llms.txt">llms.txt</a>.</li>
+          <li>Read the tool’s input and output definitions in the <a href="api/synthesize_foley.json">API JSON Schema</a>.</li>
+          <li>Run the local Node.js stdio server from the <a href="mcp/index.html">MCP folder</a>.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="prior-title">
+        <h2 id="prior-title">Prior work</h2>
+        <div>
+          <p>Sound Sketchpad is the closest earlier workflow. It synthesizes effects from natural-language descriptions in the browser and exports WAVs. Type a Thud maps sound-word spelling and a drawn stroke to audio. <a href="https://github.com/pisan-labs/sound-sketchpad">Sound Sketchpad repository</a></p>
+          <ul class="prior-list">
+            <li>Beepscript synthesizes sounds with a dedicated text notation. Type a Thud accepts a sound word and a sketch. <a href="https://beepscript.com/">Beepscript</a></li>
+            <li>SketchSynth maps drawing features to audio controls and demonstrated them in Ableton Live. Type a Thud uses a stroke to shape a typed sound word and exports the result in-browser. <a href="https://nime.org/proceedings/2023/nime2023_95.pdf#page=1">SketchSynth paper</a></li>
+            <li>SkAT-VG used vocal imitation and gestures to create synthetic sounds. Type a Thud starts with typed imitation and a drawn contour. <a href="https://cordis.europa.eu/article/id/197533-audio-sketching-goes-high-tech">SkAT-VG project summary</a></li>
+            <li>The FoleyForge research project edits existing sound effects from instructions. <a href="https://arxiv.org/abs/2611.08695">FoleyForge research paper</a></li>
+            <li>FOLEY//FORGE MK-I offers a downloadable workstation and asset pack. <a href="https://signaldeck.itch.io/foleyforge-mk-i-procedural-foley-sfx-workstation-96-audio-assets">FOLEY//FORGE MK-I</a></li>
+            <li>Foley Forge offers custom audio production services and sample packs. <a href="https://ckim6411.wixsite.com/foley-forge">Foley Forge services</a></li>
+          </ul>
+        </div>
+      </section>
+      <section aria-labelledby="credits-title">
+        <h2 id="credits-title">Credits</h2>
+        <div>
+          <p>Built by a solo student entrant. AI coding agents (OpenAI Codex) wrote the code and screen mock-ups under the entrant's direction. Claude Code (Anthropic) coordinated the agents, re-ran and reviewed the tests and screenshots, and recorded the demo video.</p>
+          <p>The browser uses native Web APIs, and the command-line tools use Node.js built-ins. Node.js is MIT-licensed and lists its bundled components’ licences. <a href="https://github.com/nodejs/node/blob/main/LICENSE">Node.js licence</a></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><span>Type a Thud</span><a href="LICENSE">MIT licence</a></footer>
+  <!-- Module sources mirrored from core/ for direct file opening. -->
+  <script type="text/plain" id="local-synth">export const SAMPLE_RATE = 44_100;
+export const MAX_TEXT_LENGTH = 48;
+export const MAX_STROKE_POINTS = 256;
+export const MIN_DURATION_MS = 120;
+export const MAX_DURATION_MS = 2500;
+export const DEFAULT_SEED = 2026;
+
+const TAU = 2 * Math.PI;
+const FRICATIVES = { s: 2400, sh: 1350, z: 1600, f: 2000, h: 700, w: 430 };
+const PLOSIVES = { p: 145, t: 380, k: 275, b: 95, d: 125, g: 105 };
+const VOWELS = { a: [165, 850], o: [140, 620], u: [135, 440], e: [205, 1800], i: [245, 2450] };
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const between = (value, min, max, fallback) =>
+  Number.isFinite(value) ? clamp(value, min, max) : fallback;
+
+export function seededRandom(seed = DEFAULT_SEED) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let bits = Math.imul(state ^ (state >>> 15), state | 1);
+    bits ^= bits + Math.imul(bits ^ (bits >>> 7), bits | 61);
+    return ((bits ^ (bits >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function prepareStroke(stroke) {
+  if (!Array.isArray(stroke)) return [];
+  const points = stroke.slice(0, MAX_STROKE_POINTS)
+    .filter(point => Number.isFinite(point?.t) && Number.isFinite(point?.y))
+    .map(({ t, y }) => ({ t: clamp(t, 0, 1), y: clamp(y, 0, 1) }))
+    .sort((first, second) => first.t - second.t);
+  return points.filter((point, index) => point.t !== points[index + 1]?.t);
+}
+
+export function tokenize(text) {
+  const source = typeof text === "string" ? text.slice(0, MAX_TEXT_LENGTH).trim() : "";
+  const tokens = [];
+  let lastSound;
+  for (let i = 0; i < source.length; i++) {
+    const character = source[i];
+    if (character === "!") {
+      if (lastSound) lastSound.sharp = true;
+      continue;
+    }
+    const previous = tokens.at(-1);
+    if (character === "-" || /\s/.test(character)) {
+      if (previous && previous.kind !== "pause") tokens.push({ kind: "pause", seconds: 0.041 });
+      continue;
+    }
+    if (!/[a-z]/i.test(character)) continue;
+
+    let letters = character;
+    if (character.toLowerCase() === "s" && source[i + 1]?.toLowerCase() === "h") {
+      letters += source[++i];
+    }
+    const key = letters.toLowerCase();
+    const accent = letters !== key;
+    if (previous?.key === key) {
+      previous.repeat++;
+      previous.accent ||= accent;
+      lastSound = previous;
+      continue;
+    }
+    let kind = "voiced";
+    if (Object.hasOwn(FRICATIVES, key)) kind = "fricative";
+    if (Object.hasOwn(PLOSIVES, key)) kind = "plosive";
+    if (Object.hasOwn(VOWELS, key)) kind = "vowel";
+    lastSound = { key, kind, accent, sharp: false, repeat: 1 };
+    tokens.push(lastSound);
+  }
+  return tokens;
+}
+
+function cleanKnobs(knobs = {}) {
+  return {
+    hardness: between(knobs?.hardness, 0, 1, 0.5),
+    weight: between(knobs?.weight, 0, 1, 0.5),
+    tail: between(knobs?.tail, 0, 1, 0.3)
+  };
+}
+
+export function variations(text, stroke, n = 5, seed = DEFAULT_SEED, settings = {}) {
+  const random = seededRandom(seed);
+  const knobs = cleanKnobs(settings);
+  const points = prepareStroke(stroke);
+  const count = Math.round(between(n, 0, 20, 5));
+  const jitter = (value, span) => clamp(value + span * (2 * random() - 1), 0, 1);
+  return Array.from({ length: count }, () => ({
+    text,
+    stroke: points.map(point => ({ ...point })),
+    hardness: jitter(knobs.hardness, 0.14),
+    weight: jitter(knobs.weight, 0.13),
+    tail: jitter(knobs.tail, 0.15),
+    durationMs: settings?.durationMs,
+    pitchSemitones: (random() - 0.5) * 3,
+    seed: Math.floor(random() * 4294967296)
+  }));
+}
+
+function durationOf(token, weight) {
+  const base = { plosive: 0.057, fricative: 0.105, vowel: 0.116, voiced: 0.073 };
+  return token.seconds ?? base[token.kind] * (0.86 + weight * 0.32)
+    * (1 + (token.repeat - 1) * 0.48);
+}
+
+function envelopeReader(points) {
+  if (points.length === 0) return () => 0.43;
+  let index = 0;
+  return time => {
+    while (index + 1 < points.length && time >= points[index + 1].t) index++;
+    const first = points[index];
+    const second = points[index + 1];
+    if (time <= first.t || !second) return first.y;
+    const blend = (time - first.t) / (second.t - first.t);
+    return first.y + (second.y - first.y) * blend;
+  };
+}
+
+function bandPass(center, q) {
+  const frequency = TAU * center / SAMPLE_RATE;
+  const alpha = Math.sin(frequency) / (2 * q);
+  const b0 = alpha / (1 + alpha);
+  const a1 = -2 * Math.cos(frequency) / (1 + alpha);
+  const a2 = (1 - alpha) / (1 + alpha);
+  let state1 = 0;
+  let state2 = 0;
+  return value => {
+    const output = b0 * value + state1;
+    state1 = state2 - a1 * output;
+    state2 = -b0 * value - a2 * output;
+    return output;
+  };
+}
+
+const filterStep = hz => 1 - Math.exp(-TAU * hz / SAMPLE_RATE);
+
+function renderToken(samples, start, end, dryLength, token, random, readStroke, knobs, pitch, bounded) {
+  const { hardness, weight } = knobs;
+  const { kind, key, accent, sharp } = token;
+  const length = end - start;
+  const [root, colour] = VOWELS[key] ?? [PLOSIVES[key] ?? 160, 1050];
+  const voiced = kind === "vowel" || kind === "voiced";
+  const attack = Math.max(1, Math.min(length * 0.24, SAMPLE_RATE * (sharp ? 0.0008 : 0.005)));
+  const release = Math.max(1, Math.min(length * 0.31, SAMPLE_RATE * 0.014));
+  const body = root * (1.45 - weight * 0.81) * pitch;
+  const gain = (accent ? (bounded ? 1.45 : 1.65) : 1) * (sharp ? (bounded ? 1.18 : 1.32) : 1);
+  const noiseStep = filterStep(bounded ? 1700 + hardness * 5100 : 2000 + hardness * 14_000);
+  const secondStep = filterStep(2600 + hardness * 4300);
+  const slowStep = filterStep(FRICATIVES[key] ?? 310);
+  const dryNoise = hardness * hardness * (bounded ? 0.045 : 0.55);
+  const floor = bounded ? 0.09 : 0.025;
+  const levelRange = bounded ? 1.03 : 1.45;
+  const colourFilter = voiced ? bandPass(colour * (0.81 + hardness * 0.56), 2.4) : null;
+  let low = 0;
+  let smoothed = 0;
+  let slow = 0;
+  let phase = 0;
+
+  for (let frame = start; frame < end; frame++) {
+    const offset = frame - start;
+    const position = offset / length;
+    const height = 1 - readStroke(frame / Math.max(1, dryLength - 1));
+    const level = floor + levelRange * height ** 1.65;
+    const slope = kind === "plosive" ? 1.65 - position * 1.12 : 1.08 - position * 0.16;
+    phase += body * (0.67 + height * 1.04) * slope / SAMPLE_RATE;
+    phase -= Math.floor(phase);
+    const sine = Math.sin(TAU * phase);
+    let sound;
+
+    if (voiced) {
+      const colourTone = colourFilter(2 * phase - 1);
+      sound = sine * 0.68 + colourTone * (0.6 + hardness * 0.74);
+    } else {
+      const noise = 2 * random() - 1;
+      low += noiseStep * (noise - low);
+      smoothed = bounded ? smoothed + secondStep * (low - smoothed) : low;
+      slow += slowStep * (smoothed - slow);
+      const shapedNoise = (smoothed - slow * 0.78) * (1 - dryNoise) + noise * dryNoise;
+      if (kind === "fricative") {
+        sound = shapedNoise * 1.37 + sine * (key === "z" || key === "w" ? 0.32 : 0.06);
+      } else {
+        const burst = Math.exp(-position * (5.4 + hardness * 6));
+        sound = (sine * (0.72 + weight * 0.52) + shapedNoise * (0.85 + hardness * 0.75)) * burst;
+      }
+    }
+
+    const fade = Math.min(1, offset / attack, (length - 1 - offset) / release);
+    samples[frame] = sound * level * gain * fade;
+  }
+}
+
+function room(samples, dryLength, tail) {
+  const tailFrames = samples.length - dryLength;
+  if (tailFrames < 2) return;
+  const delays = [0.019, 0.031, 0.047].map(seconds =>
+    Math.max(1, Math.min(Math.round(seconds * SAMPLE_RATE), Math.floor(tailFrames / 2))));
+  const reflection = 0.092 + tail * 0.13;
+  const fadeFrames = Math.min(tailFrames, Math.round(SAMPLE_RATE * 0.016));
+  for (let frame = delays[0]; frame < samples.length; frame++) {
+    let wet = 0;
+    for (const delay of delays) {
+      if (frame >= delay) wet += samples[frame - delay];
+    }
+    const endFade = Math.min(1, (samples.length - 1 - frame) / fadeFrames);
+    samples[frame] = (samples[frame] + wet * reflection) * endFade;
+  }
+}
+
+function render(settings, bounded = false) {
+  const tokens = tokenize(settings.text);
+  if (!tokens.length) throw new RangeError("Enter at least one letter from A to Z.");
+  const knobs = cleanKnobs(settings);
+  const units = tokens.map(token => durationOf(token, knobs.weight));
+  const drySeconds = units.reduce((total, seconds) => total + seconds, 0);
+  const tailSeconds = knobs.tail * (0.085 + knobs.tail * 0.48);
+  const naturalSeconds = drySeconds + tailSeconds;
+  const durationMs = between(settings.durationMs, MIN_DURATION_MS, MAX_DURATION_MS,
+    clamp(naturalSeconds * 1000, MIN_DURATION_MS, MAX_DURATION_MS));
+  const samples = new Float32Array(Math.round(durationMs * SAMPLE_RATE / 1000));
+  const dryLength = Math.round(samples.length * drySeconds / naturalSeconds);
+  const random = seededRandom(settings.seed);
+  const readStroke = envelopeReader(prepareStroke(settings.stroke));
+  const pitch = 2 ** (between(settings.pitchSemitones, -3, 3, 0) / 12);
+
+  let time = 0;
+  let start = 0;
+  for (const [index, token] of tokens.entries()) {
+    time += units[index];
+    const end = Math.round(dryLength * time / drySeconds);
+    if (token.kind !== "pause") {
+      renderToken(samples, start, end, dryLength, token, random, readStroke, knobs, pitch, bounded);
+    }
+    start = end;
+  }
+  room(samples, dryLength, knobs.tail);
+  return samples;
+}
+
+export function synthesizeV1(settings) {
+  return render(settings);
+}
+
+export function synthesizeV2(settings) {
+  const samples = render(settings, true);
+  let squares = 0;
+  for (const sample of samples) squares += sample * sample;
+  const rms = Math.sqrt(squares / samples.length);
+  if (rms === 0) return samples;
+
+  const gain = Math.min(32, 0.14 / rms);
+  const knee = 0.70;
+  const headroom = 0.25;
+  for (let i = 0; i < samples.length; i++) {
+    const sample = samples[i] * gain;
+    const magnitude = Math.abs(sample);
+    samples[i] = magnitude <= knee ? sample
+      : Math.sign(sample) * (knee + headroom * Math.tanh((magnitude - knee) / headroom));
+  }
+  return samples;
+}
+</script>
+  <script type="text/plain" id="local-wav">import { SAMPLE_RATE } from "./synth.js";
+
+export function encodeWav(samples) {
+  const dataBytes = samples.length * 2;
+  const bytes = new Uint8Array(44 + dataBytes);
+  const view = new DataView(bytes.buffer);
+  function tag(offset, label) {
+    for (let i = 0; i < label.length; i++) bytes[offset + i] = label.charCodeAt(i);
+  }
+
+  tag(0, "RIFF");
+  view.setUint32(4, 36 + dataBytes, true);
+  tag(8, "WAVE");
+  tag(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, SAMPLE_RATE, true);
+  view.setUint32(28, SAMPLE_RATE * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  tag(36, "data");
+  view.setUint32(40, dataBytes, true);
+
+  for (let index = 0; index < samples.length; index++) {
+    const sample = Number.isFinite(samples[index]) ? samples[index] : 0;
+    const bounded = Math.max(-1, Math.min(1, sample));
+    view.setInt16(44 + index * 2, Math.round(bounded * (bounded < 0 ? 32768 : 32767)), true);
+  }
+  return bytes;
+}
+</script>
+  <script>
+    {
+      const app = document.createElement("script");
+      if (location.protocol !== "file:") app.type = "module";
+      app.src = "./app.js";
+      app.onerror = () => {
+        document.getElementById("status").textContent = "Could not load the app. Keep index.html and app.js in the same folder.";
+      };
+      document.head.append(app);
+    }
+  </script>
+</body>
+</html>

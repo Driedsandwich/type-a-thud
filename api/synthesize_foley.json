@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "synthesize_foley",
+  "description": "Generate one sound effect with Type a Thud and return a 44.1 kHz mono 16-bit PCM WAV.",
+  "oneOf": [{ "$ref": "#/$defs/input" }, { "$ref": "#/$defs/output" }],
+  "$defs": {
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^(?=[A-Za-z !-]*[A-Za-z])[A-Za-z !-]+$",
+          "description": "Letters A–Z, spaces, hyphens and exclamation marks. Include at least one letter."
+        },
+        "stroke": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["t", "y"],
+            "properties": {
+              "t": { "type": "number", "minimum": 0, "maximum": 1, "description": "Time across the dry sound, left to right." },
+              "y": { "type": "number", "minimum": 0, "maximum": 1, "description": "Height measured from the top. Zero is higher-pitched and louder." }
+            }
+          }
+        },
+        "hardness": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5, "description": "Wood to metal." },
+        "weight": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5, "description": "Light to heavy." },
+        "tail": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.3, "description": "Dry to longer room reflections." },
+        "durationMs": { "type": "integer", "minimum": 120, "maximum": 2500, "description": "Total length including room tail. Omit for a text-based length." },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295, "default": 2026 }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mimeType", "sampleRate", "channels", "bitsPerSample", "sampleCount", "durationMs", "wavBase64"],
+      "properties": {
+        "mimeType": { "const": "audio/wav" },
+        "sampleRate": { "const": 44100 },
+        "channels": { "const": 1 },
+        "bitsPerSample": { "const": 16 },
+        "sampleCount": { "type": "integer", "minimum": 5292, "maximum": 110250 },
+        "durationMs": { "type": "number", "minimum": 120, "maximum": 2500, "description": "Actual length after rounding to a whole sample." },
+        "wavBase64": { "type": "string", "contentEncoding": "base64", "contentMediaType": "audio/wav" }
+      }
+    }
+  }
+}

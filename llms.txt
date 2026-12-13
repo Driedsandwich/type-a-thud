@@ -1,0 +1,15 @@
+# Type a Thud
+
+Type a Thud generates short sound effects from onomatopoeia and an optional stroke. It runs locally and generates every sample from scratch.
+
+## Tool
+
+Launch node mcp/server.js from this folder as a stdio MCP subprocess. No npm install is needed. Discover synthesize_foley with tools/list. The input and output definitions are in api/synthesize_foley.json.
+
+Send text such as "zwoosh-THUD", "pew!", or "clink". Use uppercase for an accent, repeated letters to stretch a sound, a hyphen for a short pause, and an exclamation mark for a sharper attack.
+
+Optional hardness, weight, and tail are numbers from 0 to 1. Hardness moves from wood to metal, weight from light to heavy, and tail from dry to longer room reflections. An optional stroke is a list of {t, y} pairs from 0 to 1. Time t runs from left to right. A smaller y value raises pitch and loudness. Set durationMs to an integer from 120 to 2500 to specify the total length. An optional unsigned 32-bit seed makes noise repeatable for the same inputs.
+
+The result contains a base64-encoded WAV in structuredContent.wavBase64, plus the actual duration and sample count. Decode it and save the bytes with a .wav extension. The audio is mono, 44,100 Hz, 16-bit PCM. Older clients can read the serialized result in the text content block.
+
+For example, send {"text":"pew!","hardness":0.7,"tail":0.15,"durationMs":250,"seed":42}.

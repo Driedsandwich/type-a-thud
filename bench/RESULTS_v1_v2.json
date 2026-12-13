@@ -1,0 +1,54 @@
+{
+  "seed": 7262026,
+  "cases": 1000,
+  "sampleRateHz": 44100,
+  "thresholds": {
+    "clippingAbsoluteSampleAtLeast": 1,
+    "nearSilenceRmsBelow": 0.025,
+    "harshAboveHz": 8000,
+    "harshEnergyShareAbove": 0.12
+  },
+  "fft": {
+    "window": "periodic Hann",
+    "size": 1024,
+    "hop": 512
+  },
+  "v1": {
+    "clipping": {
+      "count": 587,
+      "rate": 0.587
+    },
+    "nearSilence": {
+      "count": 65,
+      "rate": 0.065
+    },
+    "harshHighFrequency": {
+      "count": 470,
+      "rate": 0.47
+    },
+    "peakLevelDbFS": {
+      "min": -33.485505,
+      "max": 14.713365,
+      "spread": 48.19887
+    }
+  },
+  "v2": {
+    "clipping": {
+      "count": 0,
+      "rate": 0
+    },
+    "nearSilence": {
+      "count": 0,
+      "rate": 0
+    },
+    "harshHighFrequency": {
+      "count": 18,
+      "rate": 0.018
+    },
+    "peakLevelDbFS": {
+      "min": -11.86998,
+      "max": -0.44553,
+      "spread": 11.42445
+    }
+  }
+}
