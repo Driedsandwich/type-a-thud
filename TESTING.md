@@ -8,3 +8,9 @@ The builder ran these automated signal tests. No human user tests were conducted
 4. **Paired retest.** Ran `node bench/run.js` with the same inputs. The v1 row reproduced the baseline. The v2 row printed clipping `0` (`0`), near-silence `0` (`0`), the high-frequency flag `18` (`0.018`), and peak spread `11.42445` dB. Some sounds still crossed the high-frequency threshold. The changes were measured together, so their individual effects are unknown. [Benchmark results and thresholds](bench/RESULTS.md)
 
 `node --test` passed the known-case tests for synthesis, WAV encoding, FFT energy placement, and the MCP subprocess. A separate Node smoke check passed the demo flow with stubs for DOM, canvas, audio, and download. Browser rendering and human listening were unverified.
+
+## Re-check on the builder's Mac (Claude Code, 2026-12-13)
+
+The coding agents' sandbox could not start Chromium, so Claude Code re-ran the checks on the builder's Mac.
+
+`node --test`: 21 tests, 21 passed, 0 failed, 0 skipped. Pages were served locally and also opened directly from the files (file://). At 1440 px and 360 px wide, Chromium reported no console errors and no horizontal overflow, and the main button worked in both widths. The button checked was **Play**. After Play the audio context was running, and the downloaded WAV was RIFF/WAVE, 44.1 kHz, 16-bit mono, 1.051 s long, with RMS 0.136.
